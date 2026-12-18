@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="local.guard.corrlinks"
-    android:versionCode="3"
-    android:versionName="2.0.0">
+    android:versionCode="4"
+    android:versionName="3.0.0">
 
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="34" />
 
     <!-- INTERNET is required by Android to bind 127.0.0.1 loopback ServerSockets -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -17,6 +18,10 @@
         <package android:name="com.advtechgrp.android.corrlinksvideo" />
         <package android:name="com.advtechgrp.corrlinks.chat.video" />
         <package android:name="com.advtechgrp.corrlinks.chat.text" />
+        <!-- Discover installed UnifiedPush distributors (ntfy, Sunup, NextPush, Conversations) -->
+        <intent>
+            <action android:name="org.unifiedpush.android.distributor.REGISTER" />
+        </intent>
     </queries>
 
     <application
@@ -39,7 +44,35 @@
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="local_loopback_telemetry_sinkhole" />
+                android:value="local_loopback_telemetry_sinkhole_and_fcm_free_poller" />
         </service>
+
+        <receiver
+            android:name=".GuardReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.PACKAGE_ADDED" />
+                <action android:name="android.intent.action.PACKAGE_REPLACED" />
+                <data android:scheme="package" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Native UnifiedPush v2 Connector Receiver (Molly.im / ntfy / Sunup / NextPush compatible) -->
+        <receiver
+            android:name=".UnifiedPushReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="org.unifiedpush.android.connector.NEW_ENDPOINT" />
+                <action android:name="org.unifiedpush.android.connector.UNREGISTERED" />
+                <action android:name="org.unifiedpush.android.connector.MESSAGE" />
+                <action android:name="org.unifiedpush.android.connector.REGISTRATION_FAILED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

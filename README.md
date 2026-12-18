@@ -61,13 +61,19 @@ We pulled all four official CorrLinks Android APKs (`com.advtechgrp.android.corr
 
 ## What CorrLinks Guard Does
 
-**CorrLinks Guard** is a tiny (~33 KB), zero-dependency companion app for **rooted Android phones** (Magisk / KernelSU / APatch) that neuters every non-vital tracking, analytics, crash-reporting, and remote-logcat mechanism above — **without modifying or re-signing any CorrLinks APK**, so Play Integrity, Firebase App Check, Pairip, messaging, and video calls keep working.
+**CorrLinks Guard** is a tiny (~53 KB), zero-dependency companion app for **rooted Android phones** (Magisk / KernelSU / APatch) that neuters every non-vital tracking, analytics, crash-reporting, and remote-logcat mechanism above — **without modifying or re-signing any CorrLinks APK**, so Play Integrity, Firebase App Check, Pairip, messaging, and video calls keep working.
+
+In **v3.0**, it goes even further:
+- **Molly.im-Style FCM-Free Push Replacement (`UnifiedPush` + Local SQLite Poller):** Optionally kill Google FCM inside CorrLinks too — receive instant wake-ups via **UnifiedPush** (**ntfy**, **Sunup**, **NextPush**) paired with [`tools/corrlinks-up-bridge.py`](tools/corrlinks-up-bridge.py) (*"MollySocket for CorrLinks"* IMAP-IDLE → UnifiedPush daemon), or use the zero-server 10-minute local Room SQLite unread-message poller. Why should Google get a real-time timestamp ledger of every message your loved one sends you?
+- **Device ID (`clientDeviceId`) Vault:** Backs up and restores your `clientDeviceId` UUIDs (`/data/adb/corrlinks-guard-vault.conf`) across wipes and reinstalls so CorrLinks' disposable-UUID bug stops burning your 3-device account cap.
+- **Un-deletable Kernel Spool Traps (`EISDIR` + `chattr +i`):** Replaces offline telemetry databases and Bugfender buffers with immutable root-owned `000` directory traps so `SQLiteOpenHelper` cannot `unlink()` and recreate them.
+- **DNS-Bypass Firewall + Early-Boot & Play-Update Auto-Heal:** Blocks QUIC (`UDP 443`), DNS-over-TLS (`853`), and direct app-UID port `53` bypasses; survives reboots via `/data/adb/service.d/99-corrlinks-guard.sh` and automatically re-hardens whenever Google Play updates any CorrLinks app.
 
 ---
 
 ## Build It Yourself (Don't Trust Prebuilt APKs)
 
-**Never blindly install a root-capable APK from the internet.** The entire app is **5 small, readable Java files** under [`src/local/guard/corrlinks/`](src/local/guard/corrlinks) with **zero external libraries, zero Gradle plugins, and zero obfuscation**. Read every line yourself in five minutes, then compile and sign it with your own key in one command:
+**Never blindly install a root-capable APK from the internet.** The entire app is **7 small, readable Java files** under [`src/local/guard/corrlinks/`](src/local/guard/corrlinks) with **zero external libraries, zero Gradle plugins, and zero obfuscation**. Read every line yourself in five minutes, then compile and sign it with your own key in one command:
 
 ```bash
 git clone https://github.com/SWORDIntel/corrlinks-guard.git
@@ -90,7 +96,17 @@ Honesty matters — here is what still gets through because blocking it breaks t
 - **Server-side monitoring:** CorrLinks' own servers still read every email and record every video call. This tool only stops the apps from spying on *your personal phone* beyond what you send them.
 - **Same-host first-party metadata:** `DeviceInfoProvider` (`api-v2.corrlinks.com`) and `CustomAnalyticsLogger` / `CallStats` (`videochat.corrlinks.com`) ride over the exact same HTTPS endpoints as your actual messages and video calls, so DNS/firewall rules can't drop them without killing core functionality. *(Again: why do they need your hardware specs and behavioral event logs just to deliver a message?)*
 - **Google Play Integrity / Firebase App Check / Pairip:** Verified server-side via Google-signed JWTs (`firebaseappcheck.googleapis.com`, `firebaseinstallations.googleapis.com`, `play.googleapis.com`). Blocking them triggers HTTP `403` (*"This Device is not verified"*). *(Why does Google get veto power over whether you can contact your own family?)*
-- **FCM Push (`mtalk.google.com`):** Left open so incoming message and video-call notifications still arrive.
+- **FCM Push (`mtalk.google.com`) — *NOW OPTIONAL in v3.0*:** Left open by default, **or completely eliminated** for CorrLinks by checking **"Kill Google FCM -> Use UnifiedPush + Local Poller"** in CorrLinks Guard.
+
+---
+
+## Official Release Verification (SWORD Intelligence Signing Key)
+
+Automated GitHub Actions builds ([`.github/workflows/ci-release.yml`](.github/workflows/ci-release.yml)) include Sigstore Build Provenance Attestation, `SHA256SUMS`, and are signed with the **SWORD Intelligence** 4096-bit RSA Android Release Key:
+
+- **Certificate DN:** `CN=SWORD Intelligence, OU=Security Engineering, O=SWORD Intelligence, EMAILADDRESS=intel@swordintelligence.airforce, C=US`
+- **Certificate SHA-256:** `085256d6bdad10eabf62a4819729cf034443013c1c1e71de4706a24880e0dbff`
+- **Verify:** `apksigner verify --verbose --print-certs corrlinks-guard.apk` (and `gh attestation verify corrlinks-guard.apk -o SWORDIntel`)
 
 ---
 

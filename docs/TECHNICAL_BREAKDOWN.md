@@ -47,11 +47,11 @@ CorrLinks Guard operates entirely at the Android OS, component, storage, and net
 
 - Resolves all package UIDs across multi-user / Samsung Secure Folder profiles (`stat -c %u /data/user/*/<pkg>`) and adds each CorrLinks UID to `cmd netpolicy add restrict-background-blacklist <uid>`.
 
-### 4. Local Telemetry Spool Lock (`chmod 000`)
-> *Even when offline, these SDKs quietly stockpile logcat dumps, crash state, and behavioral events on disk to ship out the next time you reconnect. Why do they need an offline surveillance buffer sitting on your personal phone?*
+### 4. Un-Deletable Local Telemetry Spool Traps (`EISDIR` + `chmod 000` + `chattr +i`)
+> *Even when offline, these SDKs quietly stockpile logcat dumps, crash state, and behavioral events on disk to ship out the next time you reconnect — and `SQLiteOpenHelper` will `unlink()` an ordinary `000` placeholder file inside its own app directory. Why do they need an offline surveillance buffer sitting on your personal phone?*
 
-- Wipes existing telemetry/logcat/crash buffers (`google_app_measurement*.db*`, `com.google.android.datatransport.events*`, `AmazonChimeSDKEvent.db*`, `app_bugfender`, `files/.com.google.firebase.crashlytics*`, `files/datastore/firebaseSessions`, and telemetry SharedPreferences).
-- Replaces `google_app_measurement.db`, `google_app_measurement_local.db`, `com.google.android.datatransport.events`, `AmazonChimeSDKEvent.db`, and `app_bugfender` with `000` placeholder files so SDKs cannot queue events offline.
+- Wipes existing telemetry/logcat/crash buffers (`google_app_measurement*.db*`, `com.google.android.datatransport.events*`, `AmazonChimeSDKEvent.db*`, `app_bugfender`, `files/.com.google.firebase.crashlytics*`, `files/datastore/firebaseSessions`, `files/frc_*`, and telemetry SharedPreferences), plus scrubs `analytics_logs_key` inside `corrlinks_app_prefs.preferences_pb` while preserving auth tokens.
+- Replaces `google_app_measurement.db`, `google_app_measurement_local.db`, `com.google.android.datatransport.events`, `AmazonChimeSDKEvent.db`, `app_bugfender`, `files/datastore/firebaseSessions`, and `files/.com.google.firebase.crashlytics.files.v1` with **non-empty `root:root` `000` directory traps** (`<path>/.guard_lock`) + `chattr +i`, so `open()` fails with `EISDIR` and `unlink()`/`rmdir()` fails with `ENOTEMPTY`/`EPERM` on every Linux filesystem (`ext4` and `f2fs`).
 
 ### 5. 19-Domain IPv4 + IPv6 Hosts Sinkhole
 > *Why are 19 separate third-party logging, ad-attribution, crash, remote-config, and metrics domains wired into a paid captive-monopoly app for families?*
@@ -64,10 +64,24 @@ CorrLinks Guard operates entirely at the Android OS, component, storage, and net
   - **Firebase Crashlytics / Firelog / Sessions / Remote Config:** `firebase-settings.crashlytics.com`, `e.crashlytics.com`, `settings.crashlytics.com`, `reports.crashlytics.com`, `crashlyticsreports-pa.googleapis.com`, `firebaselogging-pa.googleapis.com`, `firebaselogging.googleapis.com`, `firebase-sessions.googleapis.com`, `firebaseremoteconfig.googleapis.com`, `firebaseremoteconfigrealtime.googleapis.com` *(Why does Google need a session dossier and remote debug switch on your phone?)*
   - **Amazon Chime SDK metrics ingestion:** `data.ingest.chime.aws` *(Why does a video visit you already paid for need a separate behavioral metrics stream?)*
 
-### 6. Per-UID `iptables` / `ip6tables` (`CORRLINKS_GUARD` Chain)
+### 6. Per-UID `iptables` / `ip6tables` (`CORRLINKS_GUARD` Chain) + Early-Boot Persistence
 - Auto-detects `iptables-legacy` vs `iptables` vs `iptables-nft` (works on kernel 4.19 devices like Samsung Galaxy A12 as well as modern kernels).
-- Blocks QUIC (UDP 443) per CorrLinks UID with `REJECT` (forces fast TCP fallback without touching WebRTC/STUN/TURN video ports).
+- Blocks **QUIC (`UDP 443`)**, **DNS-over-TLS (`TCP/UDP 853`)**, and **direct app-UID DNS (`TCP/UDP 53`)** per CorrLinks UID so no embedded SDK can bypass `netd` / `/etc/hosts` (normal Android DNS goes over `/dev/socket/dnsproxyd` to `netd`, which works untouched; WebRTC/STUN/TURN video ports are also left untouched).
 - In **Sinkhole Mode (`127.0.0.2`)**, NAT-redirects `-d 127.0.0.2/32` TCP `80 -> 18080` and `443 -> 18443` strictly for CorrLinks UIDs — external API IPs are never touched.
+- Persists across reboots via `/data/adb/service.d/99-corrlinks-guard.sh` + `GuardReceiver` (`BOOT_COMPLETED` and `PACKAGE_REPLACED` auto-heal whenever Google Play updates any CorrLinks app).
+
+### 8. Optional FCM-Free Push Replacement (Molly.im / UnifiedPush + Local SQLite Poller)
+> *Why should Google's FCM servers receive a real-time metadata ping every single time an incarcerated family member writes to you?*
+
+- When **"Kill Google FCM"** is enabled in CorrLinks Guard:
+  - Disables all 6 FCM receivers/services inside the CorrLinks apps (`FirebaseInstanceIdReceiver`, `FirebaseMessagingService`, `CloudMessagingService`, `SavePushNotificationPreferencesService`, `FirebaseNotificationService`, `MyFirebaseMessagingService`) and sinkholes `fcmregistrations.googleapis.com`.
+  - **Native UnifiedPush v2 Connector (`UnifiedPushReceiver` + `PushReplacementEngine`):** Registers directly with **ntfy**, **Sunup**, **NextPush**, or **Conversations** on your phone. Pair with [`tools/corrlinks-up-bridge.py`](../tools/corrlinks-up-bridge.py) (*"MollySocket for CorrLinks"* — watches your email inbox via IMAP IDLE for CorrLinks alert emails and pushes a content-free UnifiedPush wake-up in <1s without ever needing your CorrLinks password or touching Cloudflare).
+  - **Zero-Server Local Poller:** Also triggers CorrLinks' `SyncService` and inspects `corrlinks.db` (`messages WHERE isUnread = 1`) and `corrLinks_database` (`contact WHERE unreadCount > 0`) read-only every 10 minutes to post private local notifications with zero external server.
+
+### 9. Device ID (`clientDeviceId`) Vault
+> *Why does wiping your phone or reinstalling an app burn one of your 3 account device slots?*
+
+- Extracts and vaults `clientDeviceId` UUIDs from `CorrLinks.xml` (`com.advtechgrp.android.corrlinks`) and Jetpack Preferences DataStore `.preferences_pb` (`corrlinks.chat.video` and `corrlinks.chat.text`) into `/data/adb/corrlinks-guard-vault.conf`, allowing 1-tap restore before login after any wipe or reinstall.
 
 ### 7. Local Loopback Gibberish & TLS SNI Sinkhole (`SinkholeService`)
 > *If the telemetry SDKs insist on phoning home, give them a polite `200 OK` full of gibberish and a 24-hour backoff — or an instant TLS fatal alert — so they purge their queues and shut up.*

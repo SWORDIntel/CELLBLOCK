@@ -77,6 +77,20 @@ public class SinkholeService extends Service {
         }
     }
 
+    public static void broadcastExternalEvent(android.content.Context ctx, String line) {
+        synchronized (RECENT_EVENTS) {
+            if (RECENT_EVENTS.size() >= MAX_RECENT_EVENTS) RECENT_EVENTS.removeFirst();
+            RECENT_EVENTS.addLast(line);
+        }
+        Intent i = new Intent(ACTION_EVENT);
+        i.setPackage(ctx.getPackageName());
+        i.putExtra(EXTRA_RUNNING, RUNNING.get());
+        i.putExtra(EXTRA_HTTP_HITS, HTTP_HITS.get());
+        i.putExtra(EXTRA_TLS_HITS, TLS_HITS.get());
+        i.putExtra(EXTRA_EVENT_LINE, line);
+        ctx.sendBroadcast(i);
+    }
+
     @Override
     public IBinder onBind(Intent intent) {
         return null;
@@ -153,12 +167,34 @@ public class SinkholeService extends Service {
 
             startAcceptThread("sinkhole-http", httpServer, false);
             startAcceptThread("sinkhole-tls", tlsServer, true);
+            startFossPushPollerThread();
             recordAndBroadcast("[sinkhole] Listening on 127.0.0.1:" + GuardConfig.SINKHOLE_HTTP_PORT + " (HTTP) & :" + GuardConfig.SINKHOLE_TLS_PORT + " (TLS SNI)");
         } catch (IOException e) {
             recordAndBroadcast("[sinkhole][ERROR] Bind failed: " + e.getMessage());
             stopSinkhole();
             stopSelf();
         }
+    }
+
+    private void startFossPushPollerThread() {
+        Thread t = new Thread(() -> {
+            while (RUNNING.get()) {
+                try {
+                    Thread.sleep(GuardConfig.FOSS_POLL_INTERVAL_MS);
+                } catch (InterruptedException e) {
+                    break;
+                }
+                if (!RUNNING.get()) break;
+                boolean killFcm = getSharedPreferences(GuardConfig.PREFS_NAME, MODE_PRIVATE)
+                    .getBoolean(GuardConfig.PREF_KILL_FCM, false);
+                if (killFcm) {
+                    String res = PushReplacementEngine.pollAndNotify(getApplicationContext(), false);
+                    recordAndBroadcast(ts() + " " + res);
+                }
+            }
+        }, "foss-push-poller");
+        t.setDaemon(true);
+        t.start();
     }
 
     private void startAcceptThread(String name, ServerSocket server, boolean isTls) {

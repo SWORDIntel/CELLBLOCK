@@ -8,14 +8,15 @@ CorrLinks Guard is intentionally built with **zero Gradle, zero external depende
 
 ## 1. Audit the Source First
 
-The entire application lives in 6 files:
+The entire application lives in 8 files:
 
-- [`AndroidManifest.xml`](../AndroidManifest.xml) — declares only `INTERNET` (required by Android to bind `127.0.0.1` loopback `ServerSocket`s), `FOREGROUND_SERVICE` / `FOREGROUND_SERVICE_SPECIAL_USE`, and `POST_NOTIFICATIONS`.
-- [`src/local/guard/corrlinks/GuardConfig.java`](../src/local/guard/corrlinks/GuardConfig.java) — package list, 11 disabled components, 10 AppOps, 19 blocked telemetry domains, 9 must-allow domains, and local spool paths.
-- [`src/local/guard/corrlinks/RootShell.java`](../src/local/guard/corrlinks/RootShell.java) — `su` command runner with timeout, systemless hosts resolver (Magisk / KernelSU / `bindhosts`), multi-user UID lookup, and `iptables-legacy` / `iptables` / `iptables-nft` auto-detection.
-- [`src/local/guard/corrlinks/HardeningEngine.java`](../src/local/guard/corrlinks/HardeningEngine.java) — apply, restore, status, hosts writer (inode-safe + `chcon u:object_r:system_file:s0`), per-UID `CORRLINKS_GUARD` firewall chains, and built-in `Self-Test`.
-- [`src/local/guard/corrlinks/SinkholeService.java`](../src/local/guard/corrlinks/SinkholeService.java) — local loopback HTTP `:18080` gibberish/backoff responder + pure-Java TLS `:18443` ClientHello SNI parser and fast-fail alert responder.
-- [`src/local/guard/corrlinks/MainActivity.java`](../src/local/guard/corrlinks/MainActivity.java) — minimal dark UI and live hit log.
+- [`AndroidManifest.xml`](../AndroidManifest.xml) — declares only `INTERNET` (loopback `ServerSocket`s), `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE` / `FOREGROUND_SERVICE_SPECIAL_USE`, and `POST_NOTIFICATIONS`.
+- [`src/local/guard/corrlinks/GuardConfig.java`](../src/local/guard/corrlinks/GuardConfig.java) — package list, 11 telemetry components, 6 optional FCM components, 10 AppOps, 19+1 blocked domains, must-allow domains, and spool trap paths.
+- [`src/local/guard/corrlinks/RootShell.java`](../src/local/guard/corrlinks/RootShell.java) — `su` runner with timeout, systemless hosts resolver, multi-user UID lookup, and `iptables-legacy`/`iptables`/`iptables-nft` detection.
+- [`src/local/guard/corrlinks/HardeningEngine.java`](../src/local/guard/corrlinks/HardeningEngine.java) — apply/restore/status, `EISDIR`+`chattr +i` spool traps, KSU OverlayFS live hosts mount fallback, `clientDeviceId` Vault, early-boot `/data/adb/service.d` installer, per-UID `CORRLINKS_GUARD` firewall (QUIC + DoT 853 + direct DNS 53 + NAT redirect), and live `netd` DNS `Self-Test`.
+- [`src/local/guard/corrlinks/SinkholeService.java`](../src/local/guard/corrlinks/SinkholeService.java) — local loopback HTTP `:18080` gibberish/backoff responder + pure-Java TLS `:18443` ClientHello SNI parser + 10-minute FOSS push poller loop.
+- [`src/local/guard/corrlinks/PushReplacementEngine.java`](../src/local/guard/corrlinks/PushReplacementEngine.java) & [`UnifiedPushReceiver.java`](../src/local/guard/corrlinks/UnifiedPushReceiver.java) — Molly.im-inspired UnifiedPush v2 connector (`ntfy`, `Sunup`, `NextPush`) + root `SyncService` trigger and read-only SQLite unread-message notifier.
+- [`src/local/guard/corrlinks/GuardReceiver.java`](../src/local/guard/corrlinks/GuardReceiver.java) & [`MainActivity.java`](../src/local/guard/corrlinks/MainActivity.java) — boot/Play-Store-update auto-healer and dark UI.
 
 ---
 
@@ -77,8 +78,13 @@ Inspect the exact permissions, SDK levels, and signature of the APK you just bui
 # Check permissions & manifest badging
 aapt2 dump badging corrlinks-guard.apk
 
-# Verify v3 signature and print your signing certificate SHA-256
+# Verify v2+v3 signature and print signing certificate SHA-256
+# Official SWORD Intelligence CI Release SHA-256:
+#   085256d6bdad10eabf62a4819729cf034443013c1c1e71de4706a24880e0dbff
 apksigner verify --verbose --print-certs corrlinks-guard.apk
+
+# Verify GitHub Sigstore build provenance (for CI release downloads)
+gh attestation verify corrlinks-guard.apk -o SWORDIntel
 ```
 
 ---
