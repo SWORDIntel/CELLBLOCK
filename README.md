@@ -69,6 +69,15 @@ See the full step-by-step audit, build, signing, and verification guide in **[`d
 
 See **[`docs/TECHNICAL_BREAKDOWN.md`](docs/TECHNICAL_BREAKDOWN.md)** for the full list of supported packages, the 11 disabled components, 10 locked AppOps, local `chmod 000` spool locks, 19-domain IPv4+IPv6 hosts sinkhole, per-UID `iptables`/`ip6tables` rules, local HTTP gibberish + TLS SNI responder details, and the verified must-allow list.
 
+## What We Couldn't Block
+
+Honesty matters — here is what still gets through because blocking it breaks the apps:
+
+- **Server-side monitoring:** CorrLinks' own servers still read every email and record every video call. This tool only stops the apps from spying on *your personal phone* beyond what you send them.
+- **Same-host first-party metadata:** `DeviceInfoProvider` (`api-v2.corrlinks.com`) and `CustomAnalyticsLogger` / `CallStats` (`videochat.corrlinks.com`) ride over the exact same HTTPS endpoints as your actual messages and video calls, so DNS/firewall rules can't drop them without killing core functionality.
+- **Google Play Integrity / Firebase App Check / Pairip:** Verified server-side via Google-signed JWTs (`firebaseappcheck.googleapis.com`, `firebaseinstallations.googleapis.com`, `play.googleapis.com`). Blocking them triggers HTTP `403` (*"This Device is not verified"*).
+- **FCM Push (`mtalk.google.com`):** Left open so incoming message and video-call notifications still arrive.
+
 ---
 
 ## Prebuilt Release & Usage
