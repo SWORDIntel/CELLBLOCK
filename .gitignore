@@ -1,5 +1,7 @@
 build/
 .android-sdk/
+__pycache__/
+*.pyc
 *.apk
 *.idsig
 *.jks
