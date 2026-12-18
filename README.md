@@ -45,6 +45,17 @@ We pulled all four official CorrLinks Android APKs (`com.advtechgrp.android.corr
 
 ---
 
+## The Official CorrLinks Apps (Play Store)
+
+- **[CorrLinks](https://play.google.com/store/apps/details?id=com.advtechgrp.android.corrlinks)** (`com.advtechgrp.android.corrlinks`)  
+  *The flagship email client — demands Google Play Integrity's blessing before letting you read a message, harvests your device specs, and mints a fresh random UUID every time you clear storage so it can lock you out for "too many devices."*
+- **[CorrLinks Video](https://play.google.com/store/apps/details?id=com.advtechgrp.android.corrlinksvideo)** (`com.advtechgrp.android.corrlinksvideo`)  
+  *The legacy video-visit app — somehow the only one of the four that doesn't require Google to certify your bootloader, though it still drags along Firebase Analytics, Crashlytics, Sessions, and DataTransport for the ride.*
+- **[CorrLinks Video Chat](https://play.google.com/store/apps/details?id=com.advtechgrp.corrlinks.chat.video)** (`com.advtechgrp.corrlinks.chat.video`)  
+  *The newer video-call app — pairs Firebase App Check with force-enabled Bugfender live-logcat exfiltration, logs your email on startup and login, and runs a separate Chime + custom analytics pipeline just in case recording your video visit wasn't enough.*
+- **[CorrLinks Text Chat](https://play.google.com/store/apps/details?id=com.advtechgrp.corrlinks.chat.text)** (`com.advtechgrp.corrlinks.chat.text`)  
+  *The maximum-security text-chat app — stacks Google Pairip (`libpairipcore.so`) on top of Firebase App Check, bundles Bugfender with a remote logcat trigger (`enableLogcatDebuggingFor`), and still asks for your Advertising ID just to send a text.*
+
 ## What CorrLinks Guard Does
 
 **CorrLinks Guard** is a tiny (~33 KB), zero-dependency companion app for **rooted Android phones** (Magisk / KernelSU / APatch) that neuters every non-vital tracking, analytics, crash-reporting, and remote-logcat mechanism above — **without modifying or re-signing any CorrLinks APK**, so Play Integrity, Firebase App Check, Pairip, messaging, and video calls keep working.
