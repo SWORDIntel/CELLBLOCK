@@ -95,3 +95,8 @@ adb install -r corrlinks-guard.apk
 5. Tap **Restore Defaults** at any time for a clean, zero-residue revert.
 
 If you prefer blocking hosts via AdAway, RethinkDNS, NextDNS, or Pi-hole, see [`hosts/corrlinks-telemetry-hosts.txt`](hosts/corrlinks-telemetry-hosts.txt).
+
+---
+
+> *"Those who would give up essential Liberty, to purchase a little temporary Safety, deserve neither Liberty nor Safety."*  
+> — Benjamin Franklin, 1755
