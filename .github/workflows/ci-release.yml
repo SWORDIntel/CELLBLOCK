@@ -95,5 +95,5 @@ jobs:
           else
             gh release create "${TAG}" "${ASSETS[@]}" \
               --title "CorrLinks Guard ${TAG}" \
-              --generate-release-notes
+              --generate-notes
           fi
