@@ -1,0 +1,104 @@
+# DIY Build & Verification Guide
+
+**Never blindly install a root-capable APK from the internet — including this one.**
+
+CorrLinks Guard is intentionally built with **zero Gradle, zero external dependencies, and zero obfuscation** — just 5 small Java files you can audit line-by-line in five minutes and compile + sign with your own key in one command.
+
+---
+
+## 1. Audit the Source First
+
+The entire application lives in 6 files:
+
+- [`AndroidManifest.xml`](../AndroidManifest.xml) — declares only `INTERNET` (required by Android to bind `127.0.0.1` loopback `ServerSocket`s), `FOREGROUND_SERVICE` / `FOREGROUND_SERVICE_SPECIAL_USE`, and `POST_NOTIFICATIONS`.
+- [`src/local/guard/corrlinks/GuardConfig.java`](../src/local/guard/corrlinks/GuardConfig.java) — package list, 11 disabled components, 10 AppOps, 19 blocked telemetry domains, 9 must-allow domains, and local spool paths.
+- [`src/local/guard/corrlinks/RootShell.java`](../src/local/guard/corrlinks/RootShell.java) — `su` command runner with timeout, systemless hosts resolver (Magisk / KernelSU / `bindhosts`), multi-user UID lookup, and `iptables-legacy` / `iptables` / `iptables-nft` auto-detection.
+- [`src/local/guard/corrlinks/HardeningEngine.java`](../src/local/guard/corrlinks/HardeningEngine.java) — apply, restore, status, hosts writer (inode-safe + `chcon u:object_r:system_file:s0`), per-UID `CORRLINKS_GUARD` firewall chains, and built-in `Self-Test`.
+- [`src/local/guard/corrlinks/SinkholeService.java`](../src/local/guard/corrlinks/SinkholeService.java) — local loopback HTTP `:18080` gibberish/backoff responder + pure-Java TLS `:18443` ClientHello SNI parser and fast-fail alert responder.
+- [`src/local/guard/corrlinks/MainActivity.java`](../src/local/guard/corrlinks/MainActivity.java) — minimal dark UI and live hit log.
+
+---
+
+## 2. Prerequisites
+
+You only need **JDK 11+** (`javac`, `keytool`) plus `curl`, `zip`, and `unzip`:
+
+- **Debian / Ubuntu:**
+  ```bash
+  sudo apt update && sudo apt install -y openjdk-17-jdk-headless curl unzip zip adb
+  ```
+- **Fedora / RHEL:**
+  ```bash
+  sudo dnf install -y java-17-openjdk-devel curl unzip zip android-tools
+  ```
+- **Arch Linux:**
+  ```bash
+  sudo pacman -S jdk17-openjdk curl unzip zip android-tools
+  ```
+- **macOS (Homebrew):**
+  ```bash
+  brew install openjdk@17 android-platform-tools
+  ```
+
+---
+
+## 3. One-Command Bootstrap & Build
+
+```bash
+git clone https://github.com/SWORDIntel/corrlinks-guard.git
+cd corrlinks-guard
+./bootstrap-and-build.sh
+```
+
+What [`bootstrap-and-build.sh`](../bootstrap-and-build.sh) does:
+1. Verifies `javac`, `keytool`, `curl`, `zip`, and `unzip` are available.
+2. Uses your existing Android SDK (`ANDROID_HOME`, `ANDROID_SDK_ROOT`, `~/Android/Sdk`, `~/Library/Android/sdk`, `/opt/android-sdk`) if present.
+3. If no Android SDK is found, automatically downloads Google's official Android Command-Line Tools and installs `build-tools;35.0.0` + `platforms;android-35` into a gitignored, repo-local `./.android-sdk/` directory (never touches your global system paths).
+4. Runs [`build.sh`](../build.sh):
+   - Compiles all 5 `.java` files with `javac --release 11`.
+   - Converts `.class` files to `classes.dex` with `d8 --min-api 28`.
+   - Links `AndroidManifest.xml` with `aapt2`.
+   - Aligns with `zipalign -f -p 4`.
+   - Generates your own local RSA-2048 keystore (`guard-release.jks`, gitignored) if not present.
+   - Signs and verifies the APK with `apksigner` (APK Signature Scheme v3).
+
+To build **and** immediately install onto a USB-connected phone:
+```bash
+./bootstrap-and-build.sh --install
+```
+
+---
+
+## 4. Verify Your Built APK
+
+Inspect the exact permissions, SDK levels, and signature of the APK you just built:
+
+```bash
+# Check permissions & manifest badging
+aapt2 dump badging corrlinks-guard.apk
+
+# Verify v3 signature and print your signing certificate SHA-256
+apksigner verify --verbose --print-certs corrlinks-guard.apk
+```
+
+---
+
+## 5. Manual Rooted Phone Setup
+
+1. Ensure root (`su`) is working (Magisk, KernelSU, or APatch).
+2. Enable **Systemless Hosts** in Magisk (or install `bindhosts` on KernelSU/APatch) so `/system/etc/hosts` can be updated cleanly without touching `/system` or breaking AVB/Play Integrity.
+3. Install your freshly built APK:
+   ```bash
+   adb install -r corrlinks-guard.apk
+   ```
+4. Open **CorrLinks Guard**, grant root, select **`127.0.0.2 Sinkhole`** (or **`0.0.0.0 Hard Block`**), and tap **Apply Lockdown**.
+5. Tap **Self-Test** to confirm:
+   - Zero must-allow domains (App Check, Play Integrity, FCM, CorrLinks API) are blocked.
+   - Both loopback listeners (`:18080` HTTP gibberish responder and `:18443` TLS SNI fast-fail) are live.
+6. Tap **Restore Defaults** at any time to cleanly re-enable components, reset AppOps/netpolicy, delete spool lock files, flush & remove `CORRLINKS_GUARD` iptables chains, and strip only the `# BEGIN CORRLINKS-GUARD` block from hosts.
+
+---
+
+## 6. No-App Alternative (Hosts-Only)
+
+If you don't want to install an app at all, you can import [`hosts/corrlinks-telemetry-hosts.txt`](../hosts/corrlinks-telemetry-hosts.txt) directly into **AdAway**, **RethinkDNS**, **NextDNS**, or **Pi-hole**.

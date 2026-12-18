@@ -61,11 +61,7 @@ cd corrlinks-guard
 ./bootstrap-and-build.sh
 ```
 
-What [`bootstrap-and-build.sh`](bootstrap-and-build.sh) does:
-1. Checks for JDK 11+ (`javac`, `keytool`, `curl`, `zip`, `unzip`) and prints exact install commands if anything is missing.
-2. Uses your existing Android SDK if present, or automatically downloads Google's official Android Command-Line Tools (`build-tools;35.0.0` + `platforms;android-35`) into a gitignored, repo-local `./.android-sdk/` folder without polluting your system.
-3. Compiles all 5 `.java` files via `javac --release 11` + `d8`, packages with `aapt2`, aligns with `zipalign`, generates your own local RSA-2048 signing key (`guard-release.jks`), signs with `apksigner`, and verifies the v3 signature.
-4. Produces `corrlinks-guard.apk` (~33 KB). Pass `--install` to immediately push it to a connected phone (`./bootstrap-and-build.sh --install`).
+See the full step-by-step audit, build, signing, and verification guide in **[`docs/DIY_BUILD.md`](docs/DIY_BUILD.md)** (supports `--install` to push directly over ADB).
 
 ---
 
