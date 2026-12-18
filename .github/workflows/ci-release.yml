@@ -88,8 +88,8 @@ jobs:
         run: |
           TAG="${GITHUB_REF_NAME}"
           ASSETS=(corrlinks-guard.apk SHA256SUMS)
-          [ -f corrlinks-guard.apk.asc ] && ASSETS+=(corrlinks-guard.apk.asc)
-          [ -f SHA256SUMS.asc ] && ASSETS+=(SHA256SUMS.asc)
+          if [ -f corrlinks-guard.apk.asc ]; then ASSETS+=(corrlinks-guard.apk.asc); fi
+          if [ -f SHA256SUMS.asc ]; then ASSETS+=(SHA256SUMS.asc); fi
           if gh release view "${TAG}" >/dev/null 2>&1; then
             gh release upload "${TAG}" "${ASSETS[@]}" --clobber
           else
