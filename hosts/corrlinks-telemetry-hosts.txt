@@ -1,0 +1,38 @@
+# CorrLinks Suite — Telemetry / Analytics / Remote-Logging Blocklist
+# Safe to use with AdAway (/etc/hosts), RethinkDNS, NextDNS, or Pi-hole.
+# Preserves Play Integrity, Firebase App Check, and FCM push notifications.
+
+# Bugfender remote live-logging SDK (bundled in corrlinks.chat.text & corrlinks.chat.video)
+0.0.0.0 api.bugfender.com
+0.0.0.0 dashboard.bugfender.com
+
+# Firebase Analytics / Google App Measurement & Ad Attribution
+0.0.0.0 app-measurement.com
+0.0.0.0 www.google-analytics.com
+0.0.0.0 ssl.google-analytics.com
+0.0.0.0 analytics.google.com
+0.0.0.0 www.googleadservices.com
+0.0.0.0 pagead2.googlesyndication.com
+
+# Amazon Chime SDK Metrics Ingestion (preserves Chime media/signaling/TURN)
+0.0.0.0 data.ingest.chime.aws
+
+# Firebase Crashlytics & Datatransport / Firelog
+0.0.0.0 firebase-settings.crashlytics.com
+0.0.0.0 e.crashlytics.com
+0.0.0.0 settings.crashlytics.com
+0.0.0.0 reports.crashlytics.com
+0.0.0.0 crashlyticsreports-pa.googleapis.com
+0.0.0.0 firebaselogging-pa.googleapis.com
+0.0.0.0 firebaselogging.googleapis.com
+0.0.0.0 firebase-sessions.googleapis.com
+
+# Firebase Remote Config (blocks remote enableLogcatDebuggingFor toggle for Bugfender)
+0.0.0.0 firebaseremoteconfig.googleapis.com
+0.0.0.0 firebaseremoteconfigrealtime.googleapis.com
+
+# DO NOT BLOCK (required for App Check / Play Integrity / FCM):
+# - firebaseappcheck.googleapis.com
+# - firebaseinstallations.googleapis.com
+# - fcm.googleapis.com / fcmregistrations.googleapis.com / mtalk.google.com
+# - play.googleapis.com / android.clients.google.com

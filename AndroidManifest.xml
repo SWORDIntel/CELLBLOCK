@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="local.guard.corrlinks"
+    android:versionCode="3"
+    android:versionName="2.0.0">
+
+    <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="34" />
+
+    <!-- INTERNET is required by Android to bind 127.0.0.1 loopback ServerSockets -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <queries>
+        <package android:name="com.advtechgrp.android.corrlinks" />
+        <package android:name="com.advtechgrp.android.corrlinksvideo" />
+        <package android:name="com.advtechgrp.corrlinks.chat.video" />
+        <package android:name="com.advtechgrp.corrlinks.chat.text" />
+    </queries>
+
+    <application
+        android:label="CorrLinks Guard"
+        android:allowBackup="false"
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".SinkholeService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="local_loopback_telemetry_sinkhole" />
+        </service>
+    </application>
+</manifest>
