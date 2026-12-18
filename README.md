@@ -51,25 +51,33 @@ CorrLinks' mobile apps (`com.advtechgrp.android.corrlinks`, `com.advtechgrp.corr
 - Google Play Integrity, Pairip, Play Billing, and FCM push notifications (`fcm*.googleapis.com`, `mtalk.google.com`)
 - `WorkManager` `SystemJobService` and auth DataStore (`corrlinks_app_prefs.preferences_pb`)
 
-## Installation
+## Build It Yourself (Don't Trust Prebuilt APKs)
 
-1. Download `corrlinks-guard.apk` from [Releases](../../releases) (or build from source below).
-2. Install on your rooted Android phone (Android 9+ / API 28+; Magisk Systemless Hosts or KernelSU `bindhosts` recommended):
-   ```bash
-   adb install -r corrlinks-guard.apk
-   ```
-3. Open **CorrLinks Guard**, grant root (`su`), choose **`127.0.0.2 Sinkhole`** or **`0.0.0.0 Hard Block`**, and tap **Apply Lockdown**.
-4. Tap **Self-Test** to verify no must-allow endpoints are blocked and that both loopback listeners respond cleanly.
-5. Tap **Restore Defaults** at any time for a clean, zero-residue revert.
-
-If you prefer blocking hosts via AdAway, RethinkDNS, NextDNS, or Pi-hole, see [`hosts/corrlinks-telemetry-hosts.txt`](hosts/corrlinks-telemetry-hosts.txt).
-
-## Building from Source (No Gradle Required)
-
-Requires JDK 11+ and Android SDK (`build-tools` + `platforms`):
+**You should never blindly install a root-capable APK from the internet.** The entire app is **5 small, readable Java files** under [`src/local/guard/corrlinks/`](src/local/guard/corrlinks) with **zero external libraries, zero Gradle plugins, and zero obfuscation** — you can read every line in 5 minutes and compile + sign it with your own key in one command:
 
 ```bash
-./build.sh
+git clone https://github.com/SWORDIntel/corrlinks-guard.git
+cd corrlinks-guard
+./bootstrap-and-build.sh
 ```
 
-Produces a signed `corrlinks-guard.apk` (~33 KB) in under 3 seconds.
+What `bootstrap-and-build.sh` does:
+1. Checks for JDK 11+ (`javac`, `keytool`, `curl`, `zip`, `unzip`).
+2. Uses your existing Android SDK if present, or automatically downloads Google's official Android Command-Line Tools (`build-tools;35.0.0` + `platforms;android-35`) into a repo-local `./.android-sdk/` folder without touching your system.
+3. Compiles all 5 `.java` files via `javac --release 11` + `d8`, packages with `aapt2`, aligns with `zipalign`, generates your own local RSA-2048 signing key (`guard-release.jks`), signs with `apksigner`, and verifies the v3 signature.
+4. Produces `corrlinks-guard.apk` (~33 KB). Pass `--install` to immediately push it to a connected phone (`./bootstrap-and-build.sh --install`).
+
+### Prebuilt Release & Manual Install
+
+If you prefer the prebuilt release APK, grab `corrlinks-guard.apk` from [Releases](../../releases) and install on your rooted Android phone (Android 9+ / API 28+; Magisk Systemless Hosts or KernelSU `bindhosts` recommended):
+
+```bash
+adb install -r corrlinks-guard.apk
+```
+
+Then:
+1. Open **CorrLinks Guard**, grant root (`su`), choose **`127.0.0.2 Sinkhole`** or **`0.0.0.0 Hard Block`**, and tap **Apply Lockdown**.
+2. Tap **Self-Test** to verify no must-allow endpoints are blocked and that both loopback listeners respond cleanly.
+3. Tap **Restore Defaults** at any time for a clean, zero-residue revert.
+
+If you prefer blocking hosts via AdAway, RethinkDNS, NextDNS, or Pi-hole, see [`hosts/corrlinks-telemetry-hosts.txt`](hosts/corrlinks-telemetry-hosts.txt).

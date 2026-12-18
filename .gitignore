@@ -1,4 +1,5 @@
 build/
+.android-sdk/
 *.apk
 *.idsig
 *.jks
