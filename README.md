@@ -65,41 +65,9 @@ See the full step-by-step audit, build, signing, and verification guide in **[`d
 
 ---
 
-## Technical Breakdown: What It Neuters vs. What It Preserves
+## Technical Breakdown
 
-### Neutered
-1. **11 Telemetry & Diagnostic Components** (`pm disable`):
-   - `AppMeasurementReceiver`, `AppMeasurementService`, `AppMeasurementJobService`
-   - `SessionLifecycleService`
-   - `TransportBackendDiscovery`, `JobInfoSchedulerService`, `AlarmManagerSchedulerBroadcastReceiver`
-   - `com.bugfender.sdk.ui.FeedbackActivity`
-   - `DiagnosticsReceiver`, `ProfileInstallReceiver`, `TestBroadcastReceiver`
-2. **10 `AppOps` Restrictions** (`cmd appops set --user 0 <pkg> <op> ignore`):
-   - `RUN_IN_BACKGROUND`, `RUN_ANY_IN_BACKGROUND`, `READ_CLIPBOARD`, `GET_USAGE_STATS`, `READ_DEVICE_IDENTIFIERS`, `READ_PHONE_STATE`, `COARSE_LOCATION`, `FINE_LOCATION`, `MONITOR_LOCATION`, `MONITOR_HIGH_POWER_LOCATION`
-3. **Background Data Killswitch (`netpolicy`):**
-   - Adds each CorrLinks UID to `cmd netpolicy add restrict-background-blacklist <uid>`.
-4. **Local Telemetry Spool Lock (`chmod 000`):**
-   - Wipes and replaces `google_app_measurement.db`, `google_app_measurement_local.db`, `com.google.android.datatransport.events`, `AmazonChimeSDKEvent.db`, and `app_bugfender` with `000` placeholder files so telemetry and logcat cannot queue offline.
-5. **19-Domain IPv4 + IPv6 Hosts Sinkhole** (Magisk Systemless Hosts / KernelSU `bindhosts` inode-safe in-place write + `chcon u:object_r:system_file:s0`):
-   - **Bugfender** (`api.bugfender.com`, `dashboard.bugfender.com`)
-   - **Firebase Analytics / App Measurement / Ad Attribution** (`app-measurement.com`, `google-analytics.com`, `googleadservices.com`, `pagead2.googlesyndication.com`)
-   - **Firebase Crashlytics / Firelog / Sessions / Remote Config** (`firebase-settings.crashlytics.com`, `crashlyticsreports-pa.googleapis.com`, `firebaselogging*.googleapis.com`, `firebase-sessions.googleapis.com`, `firebaseremoteconfig*.googleapis.com`)
-   - **Amazon Chime SDK metrics ingestion** (`data.ingest.chime.aws`)
-   - Writes `:: <host>` alongside IPv4 entries to prevent Android `netd` IPv6 `AAAA` leaks on dual-stack networks.
-6. **Per-UID `iptables` / `ip6tables` (`CORRLINKS_GUARD` chain):**
-   - Auto-detects `iptables-legacy` vs `iptables` vs `iptables-nft` (works on kernel 4.19 devices like Samsung Galaxy A12 as well as modern kernels).
-   - Blocks QUIC (UDP 443) per CorrLinks UID (leaves WebRTC/STUN/TURN video ports untouched).
-   - In **Sinkhole Mode (`127.0.0.2`)**, NAT-redirects `-d 127.0.0.2/32` TCP 80→18080 and 443→18443 strictly for CorrLinks UIDs.
-7. **Local Loopback Gibberish & TLS SNI Sinkhole (`SinkholeService`):**
-   - **HTTP `:18080`:** Drains POST bodies and returns `200 OK` with SDK-specific valid/gibberish JSON (`log_limit: 0` for Bugfender, `collect_reports: false` for Crashlytics settings, `nextRequestWaitMillis: "86400000"` for Firelog/Measurement/Analytics, `NO_CHANGE` for Remote Config) so SDKs purge their retry queues instead of hammering the network.
-   - **TLS `:18443`:** Pure-Java TLS 1.0–1.3 ClientHello SNI parser logs the exact blocked hostname live and returns an immediate TLS Fatal Alert (`handshake_failure`) for <1 ms fail-fast with zero hang.
-
-### Preserved (Verified by Built-in `Self-Test`)
-- Core CorrLinks APIs (`api-v2.corrlinks.com`, `videochat.corrlinks.com`, `broker.corrlinks.com`)
-- Amazon Chime media/signaling/TURN hosts (`*.chime.aws` except `data.ingest.chime.aws`)
-- Firebase App Check (`firebaseappcheck.googleapis.com`) & Firebase Installations (`firebaseinstallations.googleapis.com`)
-- Google Play Integrity, Pairip, Play Billing, and FCM push notifications (`fcm*.googleapis.com`, `mtalk.google.com`)
-- `WorkManager` `SystemJobService` and auth DataStore (`corrlinks_app_prefs.preferences_pb`)
+See **[`docs/TECHNICAL_BREAKDOWN.md`](docs/TECHNICAL_BREAKDOWN.md)** for the full list of supported packages, the 11 disabled components, 10 locked AppOps, local `chmod 000` spool locks, 19-domain IPv4+IPv6 hosts sinkhole, per-UID `iptables`/`ip6tables` rules, local HTTP gibberish + TLS SNI responder details, and the verified must-allow list.
 
 ---
 
