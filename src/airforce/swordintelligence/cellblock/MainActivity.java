@@ -1,4 +1,4 @@
-package local.guard.corrlinks;
+package airforce.swordintelligence.cellblock;
 
 import android.app.Activity;
 import android.content.BroadcastReceiver;
@@ -84,7 +84,7 @@ public class MainActivity extends Activity {
         root.setPadding(pad, dp(24), pad, pad);
 
         TextView title = new TextView(this);
-        title.setText("CorrLinks Guard v" + GuardConfig.VERSION);
+        title.setText("CELLBLOCK v" + GuardConfig.VERSION);
         title.setTextColor(Color.WHITE);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
         title.setTypeface(Typeface.DEFAULT_BOLD);

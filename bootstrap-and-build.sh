@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Zero-trust one-command bootstrap & build for CorrLinks Guard.
+# Zero-trust one-command bootstrap & build for CELLBLOCK.
 # Automatically locates or downloads the official Android SDK CLI tools into ./.android-sdk,
-# compiles the 5 Java source files with javac + d8, signs with your own local key, and verifies.
+# compiles the Java source files with javac + d8, signs with your own local key, and verifies.
 #
 # Usage:
 #   ./bootstrap-and-build.sh            # bootstrap SDK (if needed) + build signed APK
-#   ./bootstrap-and-build.sh --install  # also run: adb install -r corrlinks-guard.apk
+#   ./bootstrap-and-build.sh --install  # also run: adb install -r cellblock.apk
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -15,7 +15,7 @@ for arg in "$@"; do
     --install) DO_INSTALL=1 ;;
     -h|--help)
       echo "Usage: $0 [--install]"
-      echo "  Bootstraps Android SDK build-tools/platform if missing, then builds & signs corrlinks-guard.apk."
+      echo "  Bootstraps Android SDK build-tools/platform if missing, then builds & signs cellblock.apk."
       echo "  --install   Install the freshly built APK via adb after building."
       exit 0
       ;;
@@ -101,6 +101,6 @@ if [[ "${DO_INSTALL}" -eq 1 ]]; then
     echo "[!] adb not found in PATH; install android-tools-adb or platform-tools." >&2
     exit 1
   fi
-  echo "[*] Installing ${ROOT}/corrlinks-guard.apk via adb..."
-  adb install -r "${ROOT}/corrlinks-guard.apk"
+  echo "[*] Installing ${ROOT}/cellblock.apk via adb..."
+  adb install -r "${ROOT}/cellblock.apk"
 fi

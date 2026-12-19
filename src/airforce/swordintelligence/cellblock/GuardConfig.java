@@ -1,8 +1,9 @@
-package local.guard.corrlinks;
+package airforce.swordintelligence.cellblock;
 
 public final class GuardConfig {
-    public static final String VERSION = "3.0.0";
-    public static final String PREFS_NAME = "corrlinks_guard_prefs";
+    public static final String APP_NAME = "CELLBLOCK";
+    public static final String VERSION = "3.1.0";
+    public static final String PREFS_NAME = "cellblock_prefs";
     public static final String PREF_MODE = "sinkhole_mode";
     public static final String PREF_ACTIVE = "lockdown_active";
     public static final String PREF_KILL_FCM = "kill_fcm_foss_push";
@@ -34,11 +35,16 @@ public final class GuardConfig {
     public static final int SINKHOLE_HTTP_PORT = 18080;
     public static final int SINKHOLE_TLS_PORT  = 18443;
     public static final long FOSS_POLL_INTERVAL_MS = 10L * 60L * 1000L; // 10 minutes
-    public static final String IPTABLES_CHAIN  = "CORRLINKS_GUARD";
-    public static final String HOSTS_BEGIN     = "# BEGIN CORRLINKS-GUARD";
-    public static final String HOSTS_END       = "# END CORRLINKS-GUARD";
-    public static final String BOOT_SCRIPT_PATH = "/data/adb/service.d/99-corrlinks-guard.sh";
-    public static final String VAULT_PATH       = "/data/adb/corrlinks-guard-vault.conf";
+    public static final String IPTABLES_CHAIN  = "CELLBLOCK_GUARD";
+    public static final String LEGACY_CHAIN    = "CORRLINKS_GUARD";
+    public static final String HOSTS_BEGIN     = "# BEGIN CELLBLOCK";
+    public static final String HOSTS_END       = "# END CELLBLOCK";
+    public static final String LEGACY_HOSTS_BEGIN = "# BEGIN CORRLINKS-GUARD";
+    public static final String LEGACY_HOSTS_END   = "# END CORRLINKS-GUARD";
+    public static final String BOOT_SCRIPT_PATH = "/data/adb/service.d/99-cellblock.sh";
+    public static final String LEGACY_BOOT_SCRIPT = "/data/adb/service.d/99-corrlinks-guard.sh";
+    public static final String VAULT_PATH       = "/data/adb/cellblock-vault.conf";
+    public static final String LEGACY_VAULT_PATH = "/data/adb/corrlinks-guard-vault.conf";
 
     public static final String PKG_CORRLINKS    = "com.advtechgrp.android.corrlinks";
     public static final String PKG_VIDEO_LEGACY = "com.advtechgrp.android.corrlinksvideo";

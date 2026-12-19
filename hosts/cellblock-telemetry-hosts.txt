@@ -1,4 +1,4 @@
-# CorrLinks Suite — Telemetry / Analytics / Remote-Logging Blocklist
+# CELLBLOCK — CorrLinks Suite Telemetry / Analytics / Remote-Logging Blocklist
 # Safe to use with AdAway (/etc/hosts), RethinkDNS, NextDNS, or Pi-hole.
 # Preserves Play Integrity, Firebase App Check, and FCM push notifications.
 

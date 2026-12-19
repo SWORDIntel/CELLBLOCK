@@ -1,9 +1,9 @@
-# CorrLinks Guard
+# CELLBLOCK
 
 > *"There was of course no way of knowing whether you were being watched at any given moment... You had to live — did live, from habit that became instinct — in the assumption that every sound you made was overheard, and, except in darkness, every movement scrutinized."*  
 > — George Orwell, *1984*
 
-**Staying in touch with a loved one behind bars shouldn't turn your personal phone into a two-way telescreen.**
+**They put your loved one in a cellblock. Keep their trackers out of your cell phone.**
 
 The United States locks up more of its own people than any other nation on earth bar China — roughly **1.97 million people** (**~0.58% of the entire U.S. population**, or nearly **1 in every 170 Americans**) sitting in prison, local jail, or detention/holding on any given day (Prison Policy Initiative, *Mass Incarceration: The Whole Pie*). Over a lifetime, the net is even wider: roughly **1 in 3 American adults** (**70–80 million people**) are arrested and booked at some point in their lives (FBI Interstate Identification Index / Brennan Center), and **45% of U.S. adults (~113 million people)** have had an immediate family member spend time in jail or prison (Cornell University / FWD.us, *Every Second*). That apparatus — long called the **"university of crime"** — is packed with people who are statistically there for nonviolent, drug, or petty offenses. Every serious study on recidivism agrees on one thing: keeping people connected to their families and friends on the outside is one of the strongest forces keeping them from going back.
 
@@ -36,7 +36,7 @@ We pulled all four official CorrLinks Android APKs (`com.advtechgrp.android.corr
 - **Why do they need this?** Why must Google inspect and certify your phone's bootloader before you are allowed to email a family member? It locks out hardened, privacy-respecting operating systems like **GrapheneOS** (`verifiedbootstate=yellow`) purely because Google didn't sign the OS. Orwell imagined a telescreen you weren't allowed to turn off; CorrLinks goes one better — it won't even let you talk to your family unless Big Tech certifies the screen in your pocket first.
 
 > [!IMPORTANT]
-> **GrapheneOS Users: If you run GrapheneOS, the DOJ/BOP contractor's effective position is "PRIVACY FOR NONE." Because Firebase App Check rejects `verifiedbootstate=yellow` server-side, the native apps will lock you out with *"This Device is not verified"* — your only options on GrapheneOS are the web portal (`corrlinks.com` off-VPN with JS JIT enabled) or a dedicated Google-certified phone hardened with CorrLinks Guard.**
+> **GrapheneOS Users: If you run GrapheneOS, the DOJ/BOP contractor's effective position is "PRIVACY FOR NONE." Because Firebase App Check rejects `verifiedbootstate=yellow` server-side, the native apps will lock you out with *"This Device is not verified"* — your only options on GrapheneOS are the web portal (`corrlinks.com` off-VPN with JS JIT enabled) or a dedicated Google-certified phone hardened with CELLBLOCK.**
 
 ### 6. Device Fingerprinting & The Random-UUID 3-Device Cage
 - **What's in the APK:** `DeviceInfoProvider` and `SettingService.getDeviceInfo()` collect your device model, OS version, ABI, screen resolution, DPI class, locale, and `Settings.Global.getString("device_name")`. Meanwhile, `storeClientDeviceId()` generates a disposable `UUID.randomUUID()` on every fresh install or cleared storage — burning through your arbitrary 3-device account cap (even on failed logins) until you're locked out with *"too many devices"*.
@@ -59,25 +59,25 @@ We pulled all four official CorrLinks Android APKs (`com.advtechgrp.android.corr
 - **[CorrLinks Text Chat](https://play.google.com/store/apps/details?id=com.advtechgrp.corrlinks.chat.text)** (`com.advtechgrp.corrlinks.chat.text`)  
   *The maximum-security text-chat app — stacks Google Pairip (`libpairipcore.so`) on top of Firebase App Check, bundles Bugfender with a remote logcat trigger (`enableLogcatDebuggingFor`), and still asks for your Advertising ID just to send a text.*
 
-## What CorrLinks Guard Does
+## What CELLBLOCK Does
 
-**CorrLinks Guard** is a tiny (~53 KB), zero-dependency companion app for **rooted Android phones** (Magisk / KernelSU / APatch) that neuters every non-vital tracking, analytics, crash-reporting, and remote-logcat mechanism above — **without modifying or re-signing any CorrLinks APK**, so Play Integrity, Firebase App Check, Pairip, messaging, and video calls keep working.
+**CELLBLOCK** (`airforce.swordintelligence.cellblock`) is a tiny (~53 KB), zero-dependency companion app for **rooted Android phones** (Magisk / KernelSU / APatch) that neuters every non-vital tracking, analytics, crash-reporting, and remote-logcat mechanism above — **without modifying or re-signing any CorrLinks APK**, so Play Integrity, Firebase App Check, Pairip, messaging, and video calls keep working.
 
-In **v3.0**, it goes even further:
-- **Molly.im-Style FCM-Free Push Replacement (`UnifiedPush` + Local SQLite Poller):** Optionally kill Google FCM inside CorrLinks too — receive instant wake-ups via **UnifiedPush** (**ntfy**, **Sunup**, **NextPush**) paired with [`tools/corrlinks-up-bridge.py`](tools/corrlinks-up-bridge.py) (*"MollySocket for CorrLinks"* IMAP-IDLE → UnifiedPush daemon), or use the zero-server 10-minute local Room SQLite unread-message poller. Why should Google get a real-time timestamp ledger of every message your loved one sends you? **Step-by-step setup guide: [`docs/UNIFIEDPUSH_SETUP.md`](docs/UNIFIEDPUSH_SETUP.md).**
-- **Device ID (`clientDeviceId`) Vault:** Backs up and restores your `clientDeviceId` UUIDs (`/data/adb/corrlinks-guard-vault.conf`) across wipes and reinstalls so CorrLinks' disposable-UUID bug stops burning your 3-device account cap.
+In **v3.1**, it goes even further:
+- **Molly.im-Style FCM-Free Push Replacement (`UnifiedPush` + Local SQLite Poller):** Optionally kill Google FCM inside CorrLinks too — receive instant wake-ups via **UnifiedPush** (**ntfy**, **Sunup**, **NextPush**) paired with [`tools/cellblock-up-bridge.py`](tools/cellblock-up-bridge.py) (*"MollySocket for CorrLinks"* IMAP-IDLE → UnifiedPush daemon), or use the zero-server 10-minute local Room SQLite unread-message poller. Why should Google get a real-time timestamp ledger of every message your loved one sends you? **Step-by-step setup guide: [`docs/UNIFIEDPUSH_SETUP.md`](docs/UNIFIEDPUSH_SETUP.md).**
+- **Device ID (`clientDeviceId`) Vault:** Backs up and restores your `clientDeviceId` UUIDs (`/data/adb/cellblock-vault.conf`) across wipes and reinstalls so CorrLinks' disposable-UUID bug stops burning your 3-device account cap.
 - **Un-deletable Kernel Spool Traps (`EISDIR` + `chattr +i`):** Replaces offline telemetry databases and Bugfender buffers with immutable root-owned `000` directory traps so `SQLiteOpenHelper` cannot `unlink()` and recreate them.
-- **DNS-Bypass Firewall + Early-Boot & Play-Update Auto-Heal:** Blocks QUIC (`UDP 443`), DNS-over-TLS (`853`), and direct app-UID port `53` bypasses; survives reboots via `/data/adb/service.d/99-corrlinks-guard.sh` and automatically re-hardens whenever Google Play updates any CorrLinks app.
+- **DNS-Bypass Firewall + Early-Boot & Play-Update Auto-Heal:** Blocks QUIC (`UDP 443`), DNS-over-TLS (`853`), and direct app-UID port `53` bypasses; survives reboots via `/data/adb/service.d/99-cellblock.sh` and automatically re-hardens whenever Google Play updates any CorrLinks app.
 
 ---
 
 ## Build It Yourself (Don't Trust Prebuilt APKs)
 
-**Never blindly install a root-capable APK from the internet.** The entire app is **7 small, readable Java files** under [`src/local/guard/corrlinks/`](src/local/guard/corrlinks) with **zero external libraries, zero Gradle plugins, and zero obfuscation**. Read every line yourself in five minutes, then compile and sign it with your own key in one command:
+**Never blindly install a root-capable APK from the internet.** The entire app is **8 small, readable Java files** under [`src/airforce/swordintelligence/cellblock/`](src/airforce/swordintelligence/cellblock) with **zero external libraries, zero Gradle plugins, and zero obfuscation**. Read every line yourself in five minutes, then compile and sign it with your own key in one command:
 
 ```bash
-git clone https://github.com/SWORDIntel/corrlinks-guard.git
-cd corrlinks-guard
+git clone https://github.com/SWORDIntel/CELLBLOCK.git
+cd CELLBLOCK
 ./bootstrap-and-build.sh
 ```
 
@@ -87,16 +87,16 @@ See the full step-by-step audit, build, signing, and verification guide in **[`d
 
 ## Technical Breakdown
 
-See **[`docs/TECHNICAL_BREAKDOWN.md`](docs/TECHNICAL_BREAKDOWN.md)** for the full list of supported packages, the 11 disabled components, 10 locked AppOps, local `chmod 000` spool locks, 19-domain IPv4+IPv6 hosts sinkhole, per-UID `iptables`/`ip6tables` rules, local HTTP gibberish + TLS SNI responder details, and the verified must-allow list.
+See **[`docs/TECHNICAL_BREAKDOWN.md`](docs/TECHNICAL_BREAKDOWN.md)** for the full list of supported packages, the 11 disabled components, 10 locked AppOps, local immutable `EISDIR` spool traps, 19-domain IPv4+IPv6 hosts sinkhole, per-UID `iptables`/`ip6tables` rules, local HTTP gibberish + TLS SNI responder details, and the verified must-allow list.
 
 ## What We Couldn't Block
 
 Honesty matters — here is what still gets through because blocking it breaks the apps:
 
-- **Server-side monitoring:** CorrLinks' own servers still read every email and record every video call. This tool only stops the apps from spying on *your personal phone* beyond what you send them.
+- **Server-side monitoring:** CorrLinks' own servers still read every email and record every video call. CELLBLOCK only stops the apps from spying on *your personal phone* beyond what you send them.
 - **Same-host first-party metadata:** `DeviceInfoProvider` (`api-v2.corrlinks.com`) and `CustomAnalyticsLogger` / `CallStats` (`videochat.corrlinks.com`) ride over the exact same HTTPS endpoints as your actual messages and video calls, so DNS/firewall rules can't drop them without killing core functionality. *(Again: why do they need your hardware specs and behavioral event logs just to deliver a message?)*
 - **Google Play Integrity / Firebase App Check / Pairip:** Verified server-side via Google-signed JWTs (`firebaseappcheck.googleapis.com`, `firebaseinstallations.googleapis.com`, `play.googleapis.com`). Blocking them triggers HTTP `403` (*"This Device is not verified"*). *(Why does Google get veto power over whether you can contact your own family?)*
-- **FCM Push (`mtalk.google.com`) — *NOW OPTIONAL in v3.0*:** Left open by default, **or completely eliminated** for CorrLinks by checking **"Kill Google FCM -> Use UnifiedPush + Local Poller"** in CorrLinks Guard.
+- **FCM Push (`mtalk.google.com`) — *NOW OPTIONAL*:** Left open by default, **or completely eliminated** for CorrLinks by checking **"Kill Google FCM -> Use UnifiedPush + Local Poller"** in CELLBLOCK.
 
 ---
 
@@ -106,25 +106,25 @@ Automated GitHub Actions builds ([`.github/workflows/ci-release.yml`](.github/wo
 
 - **Certificate DN:** `CN=SWORD Intelligence, OU=Security Engineering, O=SWORD Intelligence, EMAILADDRESS=intel@swordintelligence.airforce, C=US`
 - **Certificate SHA-256:** `085256d6bdad10eabf62a4819729cf034443013c1c1e71de4706a24880e0dbff`
-- **Verify:** `apksigner verify --verbose --print-certs corrlinks-guard.apk` (and `gh attestation verify corrlinks-guard.apk -o SWORDIntel`)
+- **Verify:** `apksigner verify --verbose --print-certs cellblock.apk` (and `gh attestation verify cellblock.apk -o SWORDIntel`)
 
 ---
 
 ## Prebuilt Release & Usage
 
-If you prefer the prebuilt release APK instead of running `./bootstrap-and-build.sh`, grab `corrlinks-guard.apk` from [Releases](../../releases) and install on your rooted Android phone (Android 9+ / API 28+; Magisk Systemless Hosts or KernelSU `bindhosts` recommended):
+If you prefer the prebuilt release APK instead of running `./bootstrap-and-build.sh`, grab `cellblock.apk` from [Releases](../../releases) and install on your rooted Android phone (Android 9+ / API 28+; Magisk Systemless Hosts or KernelSU `bindhosts` recommended):
 
 ```bash
-adb install -r corrlinks-guard.apk
+adb install -r cellblock.apk
 ```
 
-1. Open **CorrLinks Guard** and grant root (`su`).
+1. Open **CELLBLOCK** and grant root (`su`).
 2. Choose **`127.0.0.2 Sinkhole`** (local gibberish/SNI responder) or **`0.0.0.0 Hard Block`**.
 3. Tap **Apply Lockdown**.
 4. Tap **Self-Test** to verify no must-allow endpoints are blocked and that both loopback listeners respond cleanly.
 5. Tap **Restore Defaults** at any time for a clean, zero-residue revert.
 
-If you prefer blocking hosts via AdAway, RethinkDNS, NextDNS, or Pi-hole, see [`hosts/corrlinks-telemetry-hosts.txt`](hosts/corrlinks-telemetry-hosts.txt).
+If you prefer blocking hosts via AdAway, RethinkDNS, NextDNS, or Pi-hole, see [`hosts/cellblock-telemetry-hosts.txt`](hosts/cellblock-telemetry-hosts.txt).
 
 ---
 

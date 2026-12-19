@@ -1,4 +1,4 @@
-package local.guard.corrlinks;
+package airforce.swordintelligence.cellblock;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -36,16 +36,16 @@ import java.util.concurrent.atomic.AtomicLong;
 
 public class SinkholeService extends Service {
 
-    public static final String ACTION_START = "local.guard.corrlinks.SINKHOLE_START";
-    public static final String ACTION_STOP  = "local.guard.corrlinks.SINKHOLE_STOP";
-    public static final String ACTION_EVENT = "local.guard.corrlinks.SINKHOLE_EVENT";
+    public static final String ACTION_START = "airforce.swordintelligence.cellblock.SINKHOLE_START";
+    public static final String ACTION_STOP  = "airforce.swordintelligence.cellblock.SINKHOLE_STOP";
+    public static final String ACTION_EVENT = "airforce.swordintelligence.cellblock.SINKHOLE_EVENT";
 
     public static final String EXTRA_RUNNING    = "running";
     public static final String EXTRA_HTTP_HITS  = "http_hits";
     public static final String EXTRA_TLS_HITS   = "tls_hits";
     public static final String EXTRA_EVENT_LINE = "event_line";
 
-    private static final String CHANNEL_ID = "corrlinks_sinkhole";
+    private static final String CHANNEL_ID = "cellblock_sinkhole";
     private static final int NOTIF_ID = 18080;
     private static final int SOCKET_TIMEOUT_MS = 1500;
     private static final int MAX_HEADER_BYTES = 16 * 1024;
@@ -129,7 +129,7 @@ public class SinkholeService extends Service {
             this, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
 
         Notification notif = new Notification.Builder(this, CHANNEL_ID)
-            .setContentTitle("CorrLinks Sinkhole Active")
+            .setContentTitle("CELLBLOCK Sinkhole Active")
             .setContentText("127.0.0.1:" + GuardConfig.SINKHOLE_HTTP_PORT + " (HTTP) | :" + GuardConfig.SINKHOLE_TLS_PORT + " (TLS SNI)")
             .setSmallIcon(android.R.drawable.ic_lock_lock)
             .setOngoing(true)

@@ -4,6 +4,8 @@ __pycache__/
 *.pyc
 *.apk
 *.idsig
+*.asc
+SHA256SUMS*
 *.jks
 *.keystore
 .DS_Store

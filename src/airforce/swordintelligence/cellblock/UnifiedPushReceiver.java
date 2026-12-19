@@ -1,4 +1,4 @@
-package local.guard.corrlinks;
+package airforce.swordintelligence.cellblock;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-corrlinks-up-bridge.py — "MollySocket for CorrLinks" (Zero-Dependency IMAP-IDLE -> UnifiedPush Bridge)
+cellblock-up-bridge.py — "MollySocket for CorrLinks" (Zero-Dependency IMAP-IDLE -> UnifiedPush Bridge)
 
 Why this exists:
   CorrLinks sends a standard email alert whenever a loved one messages you, while its Android apps
@@ -9,7 +9,7 @@ Why this exists:
   this tiny stdlib-only daemon watches your own email inbox via IMAP IDLE for incoming CorrLinks alert
   emails and pushes an instant, content-free wake-up ping to your UnifiedPush endpoint (ntfy / NextPush / Sunup).
 
-  On your phone, CorrLinks Guard receives the UnifiedPush wake-up, triggers CorrLinks' local SyncService,
+  On your phone, CELLBLOCK receives the UnifiedPush wake-up, triggers CorrLinks' local SyncService,
   inspects the local Room SQLite DB, and raises a private notification — with Google FCM completely disabled.
 
 Environment variables:
@@ -19,7 +19,7 @@ Environment variables:
   IMAP_PASS          Email password / app password
   IMAP_FOLDER        Mailbox folder to watch (default: INBOX)
   IMAP_STARTTLS      Set to "1" for STARTTLS instead of implicit SSL (e.g. local ProtonMail Bridge)
-  UP_ENDPOINT        UnifiedPush endpoint URL copied from CorrLinks Guard ("Setup UnifiedPush" button)
+  UP_ENDPOINT        UnifiedPush endpoint URL copied from CELLBLOCK ("Setup UnifiedPush" button)
   MATCH_SENDER       Sender substring to match (default: corrlinks.com)
 """
 

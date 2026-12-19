@@ -8,7 +8,7 @@ PLATFORM="$(ls -d "${SDK}"/platforms/android-* | sort -V | tail -n1)"
 ANDROID_JAR="${PLATFORM}/android.jar"
 
 BUILD_DIR="${ROOT}/build"
-OUT_APK="${OUT_APK:-${ROOT}/corrlinks-guard.apk}"
+OUT_APK="${OUT_APK:-${ROOT}/cellblock.apk}"
 
 TMP_KS=""
 cleanup() {
@@ -48,7 +48,7 @@ mapfile -t CLASS_FILES < <(find "${BUILD_DIR}/classes" -type f -name '*.class' |
 # Signing key resolution order:
 #   1. CI / explicit KEYSTORE_BASE64 env var
 #   2. Explicit KEYSTORE_PATH env var
-#   3. Local DIY fallback (guard-release.jks, auto-generated if missing)
+#   3. Local DIY fallback (cellblock-diy.jks, auto-generated if missing)
 KS_PATH="${KEYSTORE_PATH:-}"
 KS_PASS="${KEYSTORE_PASSWORD:-}"
 KS_ALIAS="${KEYSTORE_ALIAS:-}"
@@ -67,10 +67,10 @@ elif [[ -n "${KS_PATH}" && -f "${KS_PATH}" ]]; then
   K_PASS="${K_PASS:-${KS_PASS}}"
   echo "[*] Signing with keystore: ${KS_PATH} (alias=${KS_ALIAS})"
 else
-  KS_PATH="${ROOT}/guard-release.jks"
-  KS_PASS="corrlinksguard"
-  KS_ALIAS="guard"
-  K_PASS="corrlinksguard"
+  KS_PATH="${ROOT}/cellblock-diy.jks"
+  KS_PASS="cellblockdiy"
+  KS_ALIAS="cellblock"
+  K_PASS="cellblockdiy"
   if [[ ! -f "${KS_PATH}" ]]; then
     echo "[*] Generating local DIY RSA-2048 signing key: ${KS_PATH}"
     keytool -genkeypair -v \
@@ -81,7 +81,7 @@ else
       -keyalg RSA \
       -keysize 2048 \
       -validity 10000 \
-      -dname "CN=CorrLinksGuard-DIY,OU=LocalBuild,O=DIY,C=US" >/dev/null 2>&1
+      -dname "CN=CELLBLOCK-DIY,OU=LocalBuild,O=DIY,C=US" >/dev/null 2>&1
   fi
 fi
 

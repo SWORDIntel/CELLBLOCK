@@ -1,4 +1,4 @@
-package local.guard.corrlinks;
+package airforce.swordintelligence.cellblock;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -26,7 +26,7 @@ public final class PushReplacementEngine {
 
     public static final String ACTION_UP_REGISTER   = "org.unifiedpush.android.distributor.REGISTER";
     public static final String ACTION_UP_UNREGISTER = "org.unifiedpush.android.distributor.UNREGISTER";
-    private static final String MSG_CHANNEL_ID      = "corrlinks_foss_push";
+    private static final String MSG_CHANNEL_ID      = "cellblock_foss_push";
     private static final int MSG_NOTIF_ID           = 29100;
 
     private PushReplacementEngine() {}
@@ -64,7 +64,7 @@ public final class PushReplacementEngine {
             .apply();
 
         // UnifiedPush v2 requires a PendingIntent extra ("pi") for distributor identity verification
-        Intent dummy = new Intent("local.guard.corrlinks.UP_VERIFY");
+        Intent dummy = new Intent("airforce.swordintelligence.cellblock.UP_VERIFY");
         dummy.setPackage(context.getPackageName());
         PendingIntent pi = PendingIntent.getBroadcast(
             context, 0, dummy, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
@@ -74,7 +74,7 @@ public final class PushReplacementEngine {
         reg.putExtra("token", token);
         reg.putExtra("application", context.getPackageName());
         reg.putExtra("pi", pi);
-        reg.putExtra("messageForDistributor", "CorrLinks Guard FCM-Free Push");
+        reg.putExtra("messageForDistributor", "CELLBLOCK FCM-Free Push");
         context.sendBroadcast(reg);
         return distributor;
     }
@@ -207,7 +207,7 @@ public final class PushReplacementEngine {
             context, 1, launch, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
 
         Notification notif = new Notification.Builder(context, MSG_CHANNEL_ID)
-            .setContentTitle("CorrLinks Message Waiting")
+            .setContentTitle("CELLBLOCK: Message Waiting")
             .setContentText(text)
             .setSmallIcon(android.R.drawable.ic_dialog_email)
             .setVisibility(Notification.VISIBILITY_PRIVATE)

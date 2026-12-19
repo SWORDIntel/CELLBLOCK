@@ -1,6 +1,6 @@
-# Technical Breakdown: What CorrLinks Guard Neuters vs. What It Preserves
+# Technical Breakdown: What CELLBLOCK Neuters vs. What It Preserves
 
-CorrLinks Guard operates entirely at the Android OS, component, storage, and network layers. It **never** modifies or re-signs any CorrLinks APK — because the prison-telecom backend demands Google-signed Play Integrity / Firebase App Check JWTs and Pairip integrity checks before it will even let you talk to your family.
+**CELLBLOCK** (`airforce.swordintelligence.cellblock`) operates entirely at the Android OS, component, storage, and network layers. It **never** modifies or re-signs any CorrLinks APK — because the prison-telecom backend demands Google-signed Play Integrity / Firebase App Check JWTs and Pairip integrity checks before it will even let you talk to your family.
 
 ## Supported CorrLinks Packages
 
@@ -64,24 +64,11 @@ CorrLinks Guard operates entirely at the Android OS, component, storage, and net
   - **Firebase Crashlytics / Firelog / Sessions / Remote Config:** `firebase-settings.crashlytics.com`, `e.crashlytics.com`, `settings.crashlytics.com`, `reports.crashlytics.com`, `crashlyticsreports-pa.googleapis.com`, `firebaselogging-pa.googleapis.com`, `firebaselogging.googleapis.com`, `firebase-sessions.googleapis.com`, `firebaseremoteconfig.googleapis.com`, `firebaseremoteconfigrealtime.googleapis.com` *(Why does Google need a session dossier and remote debug switch on your phone?)*
   - **Amazon Chime SDK metrics ingestion:** `data.ingest.chime.aws` *(Why does a video visit you already paid for need a separate behavioral metrics stream?)*
 
-### 6. Per-UID `iptables` / `ip6tables` (`CORRLINKS_GUARD` Chain) + Early-Boot Persistence
+### 6. Per-UID `iptables` / `ip6tables` (`CELLBLOCK_GUARD` Chain) + Early-Boot Persistence
 - Auto-detects `iptables-legacy` vs `iptables` vs `iptables-nft` (works on kernel 4.19 devices like Samsung Galaxy A12 as well as modern kernels).
 - Blocks **QUIC (`UDP 443`)**, **DNS-over-TLS (`TCP/UDP 853`)**, and **direct app-UID DNS (`TCP/UDP 53`)** per CorrLinks UID so no embedded SDK can bypass `netd` / `/etc/hosts` (normal Android DNS goes over `/dev/socket/dnsproxyd` to `netd`, which works untouched; WebRTC/STUN/TURN video ports are also left untouched).
 - In **Sinkhole Mode (`127.0.0.2`)**, NAT-redirects `-d 127.0.0.2/32` TCP `80 -> 18080` and `443 -> 18443` strictly for CorrLinks UIDs — external API IPs are never touched.
-- Persists across reboots via `/data/adb/service.d/99-corrlinks-guard.sh` + `GuardReceiver` (`BOOT_COMPLETED` and `PACKAGE_REPLACED` auto-heal whenever Google Play updates any CorrLinks app).
-
-### 8. Optional FCM-Free Push Replacement (Molly.im / UnifiedPush + Local SQLite Poller)
-> *Why should Google's FCM servers receive a real-time metadata ping every single time an incarcerated family member writes to you?*
-
-- When **"Kill Google FCM"** is enabled in CorrLinks Guard:
-  - Disables all 6 FCM receivers/services inside the CorrLinks apps (`FirebaseInstanceIdReceiver`, `FirebaseMessagingService`, `CloudMessagingService`, `SavePushNotificationPreferencesService`, `FirebaseNotificationService`, `MyFirebaseMessagingService`) and sinkholes `fcmregistrations.googleapis.com`.
-  - **Native UnifiedPush v2 Connector (`UnifiedPushReceiver` + `PushReplacementEngine`):** Registers directly with **ntfy**, **Sunup**, **NextPush**, or **Conversations** on your phone. Pair with [`tools/corrlinks-up-bridge.py`](../tools/corrlinks-up-bridge.py) (*"MollySocket for CorrLinks"* — watches your email inbox via IMAP IDLE for CorrLinks alert emails and pushes a content-free UnifiedPush wake-up in <1s without ever needing your CorrLinks password or touching Cloudflare).
-  - **Zero-Server Local Poller:** Also triggers CorrLinks' `SyncService` and inspects `corrlinks.db` (`messages WHERE isUnread = 1`) and `corrLinks_database` (`contact WHERE unreadCount > 0`) read-only every 10 minutes to post private local notifications with zero external server.
-
-### 9. Device ID (`clientDeviceId`) Vault
-> *Why does wiping your phone or reinstalling an app burn one of your 3 account device slots?*
-
-- Extracts and vaults `clientDeviceId` UUIDs from `CorrLinks.xml` (`com.advtechgrp.android.corrlinks`) and Jetpack Preferences DataStore `.preferences_pb` (`corrlinks.chat.video` and `corrlinks.chat.text`) into `/data/adb/corrlinks-guard-vault.conf`, allowing 1-tap restore before login after any wipe or reinstall.
+- Persists across reboots via `/data/adb/service.d/99-cellblock.sh` + `GuardReceiver` (`BOOT_COMPLETED` and `PACKAGE_REPLACED` auto-heal whenever Google Play updates any CorrLinks app).
 
 ### 7. Local Loopback Gibberish & TLS SNI Sinkhole (`SinkholeService`)
 > *If the telemetry SDKs insist on phoning home, give them a polite `200 OK` full of gibberish and a 24-hour backoff — or an instant TLS fatal alert — so they purge their queues and shut up.*
@@ -93,11 +80,24 @@ CorrLinks Guard operates entirely at the Android OS, component, storage, and net
   - Firebase Remote Config: `{"state":"NO_CHANGE","entries":{}}`
 - **TLS (`127.0.0.1:18443`):** Pure-Java TLS 1.0–1.3 ClientHello SNI parser logs the exact blocked hostname live in the UI and immediately sends a 7-byte TLS Fatal Alert (`handshake_failure`) for sub-millisecond fail-fast with zero hang.
 
+### 8. Optional FCM-Free Push Replacement (Molly.im / UnifiedPush + Local SQLite Poller)
+> *Why should Google's FCM servers receive a real-time metadata ping every single time an incarcerated family member writes to you?*
+
+- When **"Kill Google FCM"** is enabled in CELLBLOCK:
+  - Disables all 6 FCM receivers/services inside the CorrLinks apps (`FirebaseInstanceIdReceiver`, `FirebaseMessagingService`, `CloudMessagingService`, `SavePushNotificationPreferencesService`, `FirebaseNotificationService`, `MyFirebaseMessagingService`) and sinkholes `fcmregistrations.googleapis.com`.
+  - **Native UnifiedPush v2 Connector (`UnifiedPushReceiver` + `PushReplacementEngine`):** Registers directly with **ntfy**, **Sunup**, **NextPush**, or **Conversations** on your phone. Pair with [`tools/cellblock-up-bridge.py`](../tools/cellblock-up-bridge.py) (*"MollySocket for CorrLinks"* — watches your email inbox via IMAP IDLE for CorrLinks alert emails and pushes a content-free UnifiedPush wake-up in <1s without ever needing your CorrLinks password or touching Cloudflare).
+  - **Zero-Server Local Poller:** Also triggers CorrLinks' `SyncService` and inspects `corrlinks.db` (`messages WHERE isUnread = 1`) and `corrLinks_database` (`contact WHERE unreadCount > 0`) read-only every 10 minutes to post private local notifications with zero external server.
+
+### 9. Device ID (`clientDeviceId`) Vault
+> *Why does wiping your phone or reinstalling an app burn one of your 3 account device slots?*
+
+- Extracts and vaults `clientDeviceId` UUIDs from `CorrLinks.xml` (`com.advtechgrp.android.corrlinks`) and Jetpack Preferences DataStore `.preferences_pb` (`corrlinks.chat.video` and `corrlinks.chat.text`) into `/data/adb/cellblock-vault.conf`, allowing 1-tap restore before login after any wipe or reinstall.
+
 ---
 
 ## What It Preserves (Verified by Built-in `Self-Test`)
 
 - **Core CorrLinks APIs:** `api-v2.corrlinks.com`, `videochat.corrlinks.com`, `broker.corrlinks.com`, `status.corrlinks.com`
 - **Amazon Chime Media / Signaling / TURN:** all `*.chime.aws` / `*.amazonaws.com` media hosts (only `data.ingest.chime.aws` is blocked)
-- **Attestation & Push:** `firebaseappcheck.googleapis.com`, `firebaseinstallations.googleapis.com`, `fcm.googleapis.com`, `fcmregistrations.googleapis.com`, `mtalk.google.com`, `play.googleapis.com`, `android.clients.google.com` *(left open only because the server refuses to let you log in without Google's blessing)*
+- **Attestation & Push:** `firebaseappcheck.googleapis.com`, `firebaseinstallations.googleapis.com`, `fcm.googleapis.com`, `fcmregistrations.googleapis.com` *(optional)*, `mtalk.google.com` *(optional)*, `play.googleapis.com`, `android.clients.google.com` *(left open only because the server refuses to let you log in without Google's blessing)*
 - **Core App Components & Storage:** `FirebaseInitProvider`, `ComponentDiscoveryService`, Pairip (`com.pairip.*`), `WorkManager` `SystemJobService`, and auth DataStore (`corrlinks_app_prefs.preferences_pb`)
